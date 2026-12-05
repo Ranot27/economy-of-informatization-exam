@@ -9027,13 +9027,6 @@ $m$ — множитель стоимости облачных услуг (дл�
 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ответ на задание 4: наименьший TCO у варианта «</span><span class="si">{</span><span class="n">best_variant</span><span class="si">}</span><span class="s2">» — "</span>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">TCO_BY_VARIANT</span><span class="p">[</span><span class="n">best_variant</span><span class="p">],</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> млн руб."</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">variant</span> <span class="ow">in</span> <span class="n">TCO_BY_VARIANT</span><span class="p">:</span>
-    <span class="k">if</span> <span class="n">variant</span> <span class="o">!=</span> <span class="n">best_variant</span><span class="p">:</span>
-        <span class="c1"># на сколько этот вариант дороже лучшего</span>
-        <span class="n">tco_gap</span> <span class="o">=</span> <span class="n">TCO_BY_VARIANT</span><span class="p">[</span><span class="n">variant</span><span class="p">]</span> <span class="o">-</span> <span class="n">TCO_BY_VARIANT</span><span class="p">[</span><span class="n">best_variant</span><span class="p">]</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Это меньше, чем у варианта «</span><span class="si">{</span><span class="n">variant</span><span class="si">}</span><span class="s2">» "</span>
-              <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">TCO_BY_VARIANT</span><span class="p">[</span><span class="n">variant</span><span class="p">],</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> млн руб.), на </span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">tco_gap</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> млн руб., "</span>
-              <span class="sa">f</span><span class="s2">"или на </span><span class="si">{</span><span class="n">pct</span><span class="p">(</span><span class="n">tco_gap</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">TCO_BY_VARIANT</span><span class="p">[</span><span class="n">variant</span><span class="p">])</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -9047,8 +9040,6 @@ $m$ — множитель стоимости облачных услуг (дл�
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Ответ на задание 4: наименьший TCO у варианта «Облако» — 93,26 млн руб.
-  Это меньше, чем у варианта «On-premise» (176,87 млн руб.), на 83,62 млн руб., или на 47%.
-  Это меньше, чем у варианта «Гибрид» (114,34 млн руб.), на 21,08 млн руб., или на 18%.
 </pre>
 </div>
 </div>
