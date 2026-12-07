@@ -11,7 +11,7 @@
 ## Структура репозитория
 
 - `notebooks/` — Jupyter Notebook с решениями задач
-- `data/` — исходные данные для задач (в задачах 1–6 данные заданы в условии и записаны прямо в ноутбуках)
+- `data/` — исходные данные для задач (в задачах 1–7 данные заданы в условии и записаны прямо в ноутбуках)
 - `reports/` — экспортированные отчеты (HTML и PDF), графики (`figures/`) и итоговые показатели (`*_summary.json`)
 
 ## Установка и запуск
@@ -45,6 +45,7 @@ jupyter nbconvert --to html --output-dir reports notebooks/01_crm_efficiency.ipy
 | 4 | 5 | Оптимизация рекламной нагрузки для платформы видеоконтента | [04_ad_load_optimization.ipynb](notebooks/04_ad_load_optimization.ipynb) | [HTML](reports/04_ad_load_optimization.html), [PDF](reports/04_ad_load_optimization.pdf) | Зачтено | `f4fb75fdc3a39e453761a305cb4efe92c8ef9ee1e3f67de732c0e5659179827d` |
 | 5 | 6 | Расчет стоимости разработки по COCOMO II | [05_cocomo_cost.ipynb](notebooks/05_cocomo_cost.ipynb) | [HTML](reports/05_cocomo_cost.html), [PDF](reports/05_cocomo_cost.pdf) | Зачтено | `5cf3e44067fd26f3e0ce6b2a5393db71020cec3bbc491da5e974b69497a80d89` |
 | 6 | 7 | Расчет TCO и выбор инфраструктурной стратегии | [06_tco_infrastructure.ipynb](notebooks/06_tco_infrastructure.ipynb) | [HTML](reports/06_tco_infrastructure.html), [PDF](reports/06_tco_infrastructure.pdf) | Выполнено | — |
+| 7 | 8 | Оценка эффективности внедрения информационной системы | [07_is_efficiency.ipynb](notebooks/07_is_efficiency.ipynb) | [HTML](reports/07_is_efficiency.html), [PDF](reports/07_is_efficiency.pdf) | Выполнено | — |
 
 ## Ключевые результаты
 
@@ -56,3 +57,4 @@ jupyter nbconvert --to html --output-dir reports notebooks/01_crm_efficiency.ipy
 | 4. Рекламная нагрузка | Оптимальная рекламная нагрузка — 10 показов в день на пользователя, прибыль 1 530 млн руб.; ответ не меняется при CPM 10–30 руб. и при изменении оттока на ±20% |
 | 5. COCOMO II | Размер — 19,44 тыс. строк кода, трудоемкость — 133,36 чел.-мес., длительность — 13,86 мес.; стоимость — 36,67 млн руб. без НДС и 44,01 млн руб. с НДС |
 | 6. TCO | TCO за 5 лет: облако — 93,26 млн руб., гибрид — 114,34 млн руб., On-premise — 176,87 млн руб.; точки безубыточности между On-premise и облаком на горизонте 5 лет нет; при ставках 8–16% и изменении стоимости облачных услуг на ±20% наименьший TCO остается у облака |
+| 7. Эффективность ИС | NPV = −34,53 млн руб., IRR = −19,83%, ROI после налога по всем денежным затратам = −27,18%; простая и дисконтированная окупаемость за 5 лет не достигается; минимальная экономия времени для NPV = 0 — 19,3861 млн руб. в год |
