@@ -7826,7 +7826,7 @@ a.anchor-link {
 <span class="c1"># Группа: ПИ4-1</span>
 <span class="c1"># ============================================================================</span>
 
-<span class="c1"># Библиотеки: pandas — таблицы, matplotlib — графики</span>
+<span class="c1"># Библиотеки: pandas — таблицы, matplotlib — графики, scipy — поиск корня</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
@@ -7834,6 +7834,7 @@ a.anchor-link {
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Markdown</span><span class="p">,</span> <span class="n">display</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.ticker</span><span class="w"> </span><span class="kn">import</span> <span class="n">FuncFormatter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">bisect</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">fmt</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">digits</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
@@ -8192,64 +8193,26 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="2.-%D0%A0%D0%B0%D1%81%D1%87%D0%B5%D1%82%D1%8B">2. Расчеты<a class="anchor-link" href="#2.-%D0%A0%D0%B0%D1%81%D1%87%D0%B5%D1%82%D1%8B">¶</a></h2><h3 id="2.1.-%D0%9C%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C">2.1. Математическая модель<a class="anchor-link" href="#2.1.-%D0%9C%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C">¶</a></h3><p>Обозначения из лекции №8: $CF_t$ — чистый денежный поток в период $t$,
-$r$ — ставка дисконтирования, $T$ — горизонт планирования, $PV$ — приведенная стоимость потока.
-Все денежные величины — в млн руб. Формулы показателей записаны в обозначениях лекции;
-состав инвестиций, расходов, выгод и расчет налога — по условию этой задачи.</p>
-<p><strong>Инвестиции и эксплуатационные затраты (задания 1–2):</strong></p>
-<p>$$\text{Инвестиции} = \text{Разработка и внедрение} + \text{Оборудование} + \text{Обучение}$$</p>
-<p>$$\begin{aligned}
-\text{Затраты на эксплуатацию} ={}&amp; \text{Лицензии ПО} \\
-&amp;+ \text{Техническая поддержка} + \text{Администрирование}.
-\end{aligned}$$</p>
-<p><strong>Денежные выгоды за год (по составу выгод в условии):</strong></p>
-<p>$$\begin{aligned}
-\text{Выгоды} ={}&amp; \text{Экономия времени сотрудников} \\
-&amp;+ \text{Снижение расходов на бумагу и печать} \\
-&amp;+ \text{Сокращение ошибок} + \text{Ускорение процессов}.
-\end{aligned}$$</p>
-<p>Рост удовлетворенности граждан — неденежная выгода, в эту сумму не входит.</p>
-<p><strong>Амортизация, прибыль и налог (задание 3):</strong></p>
-<p>$$\text{Амортизация} = \frac{\text{Стоимость оборудования}}{\text{Срок амортизации}}$$</p>
-<p>$$\text{Прибыль до налога} = \text{Выгоды} - \text{Затраты на эксплуатацию}
-- \text{Амортизация}$$</p>
-<p>$$\text{Налог на прибыль} = \max(\text{Прибыль до налога},\,0)
-\times \text{Ставка налога}$$</p>
-<p>$$\text{Чистая прибыль} = \text{Прибыль до налога} - \text{Налог на прибыль}$$</p>
-<p>Выражение «выгоды − затраты − амортизация» из задания 3 дает прибыль до налога;
-чистая прибыль получается после вычитания налога.</p>
-<p><strong>Чистый денежный поток (задание 4):</strong></p>
-<p>$$CF_0 = -\text{Инвестиции}$$</p>
-<p>$$CF_t = \text{Чистая прибыль}_t + \text{Амортизация}_t,\qquad t=1,\ldots,T$$</p>
-<p><strong>NPV (задание 5; лекция №8, раздел 4.1):</strong></p>
-<p>$$NPV = \sum_{t=0}^{T}\frac{CF_t}{(1+r)^t}$$</p>
-<p>Приведенная стоимость отдельного потока, как в таблице примера раздела 4.3:</p>
-<p>$$PV_t = \frac{CF_t}{(1+r)^t}$$</p>
-<p><strong>IRR (задание 6; лекция №8, раздел 5.1):</strong></p>
-<p>$$\sum_{t=0}^{T}\frac{CF_t}{(1+IRR)^t}=0$$</p>
-<p><strong>Простой срок окупаемости (задание 7; лекция №8, раздел 6.1):</strong></p>
-<p>$$\begin{aligned}
-Payback ={}&amp; \text{Год до окупаемости} \\
-&amp;+ \frac{\text{Невозмещенная сумма в конце года}}{CF\text{ следующего года}}.
-\end{aligned}$$</p>
-<p><strong>Дисконтированный срок окупаемости (по расчету в разделе 6.3 лекции №8):</strong></p>
-<p>$$\begin{gathered}
-\text{Дисконтированный }Payback = \\
-\text{Год до окупаемости} + \\
-\frac{\text{Невозмещенная приведенная сумма в конце года}}
-{PV\text{ следующего года}}.
-\end{gathered}$$</p>
-<p>В первой формуле невозмещенную сумму определяем по накопленным $CF$, во второй — по накопленным $PV$.
-Год до окупаемости — последний полный год перед возвратом вложений в соответствующем расчете.
-Если возврат вложений не достигается внутри заданного горизонта, срок окупаемости не определяем.</p>
-<p><strong>ROI (задание 8; лекция №8, раздел 2.1):</strong></p>
-<p>$$ROI = \frac{\text{Выгоды} - \text{Затраты}}{\text{Затраты}}\times100\%$$</p>
-<p>Здесь выгоды и затраты — суммы за весь горизонт. В этой задаче учитываем только денежные выгоды;
-затраты включают инвестиции, эксплуатацию и налог на прибыль. Амортизация повторно в затраты не входит.
-Используется простая формула ROI без дисконтирования, как в примере раздела 2.3 лекции №8.</p>
-<p><strong>Безубыточность проекта (задание 11; лекция №8, раздел 4.2):</strong></p>
-<p>$$NPV=0$$</p>
-<p>По этому условию находим минимальную ежегодную экономию времени, пересчитывая прибыль, налог и $CF$.</p>
+<h2 id="2.-%D0%A0%D0%B0%D1%81%D1%87%D0%B5%D1%82%D1%8B">2. Расчеты<a class="anchor-link" href="#2.-%D0%A0%D0%B0%D1%81%D1%87%D0%B5%D1%82%D1%8B">¶</a></h2><h3 id="2.1.-%D0%9C%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C">2.1. Математическая модель<a class="anchor-link" href="#2.1.-%D0%9C%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C">¶</a></h3><p>Обозначения: $t$ — год, $T$ — горизонт, $r$ — ставка дисконтирования, $\tau$ — ставка налога,
+$N_{ам}$ — срок амортизации. $C$ с индексом — статья затрат, $E$ — вид экономии;
+$I_0$ — инвестиции, $O_t$ — эксплуатация, $B_t$ — денежные выгоды, $A_t$ — амортизация,
+$P_t$ — прибыль до налога, $Tax_t$ — налог, $NP_t$ — чистая прибыль.</p>
+<p><strong>Инвестиции и эксплуатация</strong> (1–2):</p>
+<p>$$I_0 = C_{разр} + C_{об} + C_{обуч}, \qquad O_t = C_{лиц} + C_{подд} + C_{адм}$$</p>
+<p><strong>Выгоды, прибыль и налог</strong> (3):</p>
+<p>$$B_t = E_{время} + E_{бумага} + E_{ошибки} + E_{процессы}, \qquad A_t = \frac{C_{об}}{N_{ам}}$$</p>
+<p>$$P_t = B_t - O_t - A_t, \qquad Tax_t = \tau \max(P_t,0), \qquad NP_t = P_t - Tax_t$$</p>
+<p><strong>Денежный поток</strong> (4):</p>
+<p>$$CF_0 = -I_0, \qquad CF_t = NP_t + A_t \quad (t=1,\ldots,T)$$</p>
+<p><strong>Дисконтирование, NPV и IRR</strong> (5–6):</p>
+<p>$$PV_t = \frac{CF_t}{(1+r)^t}, \qquad NPV = \sum_{t=0}^{T} PV_t, \qquad
+\sum_{t=0}^{T} \frac{CF_t}{(1+IRR)^t} = 0$$</p>
+<p><strong>Окупаемость</strong> (7). $n$, $m$ — последние полные годы до возврата вложений:</p>
+<p>$$S_n = \sum_{t=0}^{n} CF_t, \qquad D_n = \sum_{t=0}^{n} PV_t$$</p>
+<p>$$PP = n - \frac{S_n}{CF_{n+1}}, \qquad DPP = m - \frac{D_m}{PV_{m+1}}$$</p>
+<p>Если возврат за горизонт не достигнут, срок не определяется.</p>
+<p><strong>ROI</strong> (8). $V$, $C$ — денежные выгоды и затраты за горизонт:</p>
+<p>$$V = \sum_{t=1}^{T} B_t, \qquad C = I_0 + \sum_{t=1}^{T}(O_t + Tax_t), \qquad ROI = \frac{V-C}{C}\cdot100\%$$</p>
 </div>
 </div>
 </div>
@@ -8315,29 +8278,19 @@ Payback ={}&amp; \text{Год до окупаемости} \\
     <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">discounted_flows</span><span class="p">(</span><span class="n">yearly_flows</span><span class="p">,</span> <span class="n">discount_rate</span><span class="p">))</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">find_root</span><span class="p">(</span><span class="n">function</span><span class="p">,</span> <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Находим ноль функции делением отрезка пополам."""</span>
-    <span class="n">lower_value</span> <span class="o">=</span> <span class="n">function</span><span class="p">(</span><span class="n">lower</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">lower_value</span> <span class="o">*</span> <span class="n">function</span><span class="p">(</span><span class="n">upper</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"На границах отрезка нет смены знака"</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">iteration</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">80</span><span class="p">):</span>
-        <span class="n">middle</span> <span class="o">=</span> <span class="p">(</span><span class="n">lower</span> <span class="o">+</span> <span class="n">upper</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
-        <span class="n">middle_value</span> <span class="o">=</span> <span class="n">function</span><span class="p">(</span><span class="n">middle</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">lower_value</span> <span class="o">*</span> <span class="n">middle_value</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">upper</span> <span class="o">=</span> <span class="n">middle</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">lower</span><span class="p">,</span> <span class="n">lower_value</span> <span class="o">=</span> <span class="n">middle</span><span class="p">,</span> <span class="n">middle_value</span>
-    <span class="k">return</span> <span class="p">(</span><span class="n">lower</span> <span class="o">+</span> <span class="n">upper</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
-
-
 <span class="k">def</span><span class="w"> </span><span class="nf">irr</span><span class="p">(</span><span class="n">yearly_flows</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""IRR стандартного потока: начальные вложения и неотрицательные поступления."""</span>
+    <span class="c1"># NPV при выбранной ставке</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">npv_at_rate</span><span class="p">(</span><span class="n">rate</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">npv</span><span class="p">(</span><span class="n">yearly_flows</span><span class="p">,</span> <span class="n">rate</span><span class="p">)</span>
+
     <span class="k">if</span> <span class="nb">max</span><span class="p">(</span><span class="n">yearly_flows</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">lower_rate</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.9999</span>
     <span class="n">upper_rate</span> <span class="o">=</span> <span class="mf">1.0</span>
-    <span class="k">while</span> <span class="n">npv</span><span class="p">(</span><span class="n">yearly_flows</span><span class="p">,</span> <span class="n">upper_rate</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="k">while</span> <span class="n">npv_at_rate</span><span class="p">(</span><span class="n">upper_rate</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
         <span class="n">upper_rate</span> <span class="o">*=</span> <span class="mi">2</span>
-    <span class="k">return</span> <span class="n">find_root</span><span class="p">(</span><span class="k">lambda</span> <span class="n">rate</span><span class="p">:</span> <span class="n">npv</span><span class="p">(</span><span class="n">yearly_flows</span><span class="p">,</span> <span class="n">rate</span><span class="p">),</span> <span class="o">-</span><span class="mf">0.9999</span><span class="p">,</span> <span class="n">upper_rate</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">bisect</span><span class="p">(</span><span class="n">npv_at_rate</span><span class="p">,</span> <span class="n">lower_rate</span><span class="p">,</span> <span class="n">upper_rate</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">payback</span><span class="p">(</span><span class="n">yearly_flows</span><span class="p">):</span>
@@ -8422,8 +8375,8 @@ Payback ={}&amp; \text{Год до окупаемости} \\
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Задание 3. Годовая прибыль, налог и чистая прибыль</span>
-<span class="n">display</span><span class="p">(</span><span class="n">as_text</span><span class="p">(</span><span class="n">FLOW_TABLE</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">1</span><span class="p">:,</span> <span class="p">[</span><span class="s2">"Денежные выгоды"</span><span class="p">,</span> <span class="s2">"Эксплуатация"</span><span class="p">,</span> <span class="s2">"Амортизация"</span><span class="p">,</span>
-                                  <span class="s2">"Прибыль до налога"</span><span class="p">,</span> <span class="s2">"Налог"</span><span class="p">,</span> <span class="s2">"Чистая прибыль"</span><span class="p">]]))</span>
+<span class="n">display</span><span class="p">(</span><span class="n">as_text</span><span class="p">(</span><span class="n">FLOW_TABLE</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="p">[</span><span class="s2">"Инвестиции"</span><span class="p">,</span> <span class="s2">"Денежные выгоды"</span><span class="p">,</span> <span class="s2">"Эксплуатация"</span><span class="p">,</span> <span class="s2">"Амортизация"</span><span class="p">,</span>
+                                  <span class="s2">"Прибыль до налога"</span><span class="p">,</span> <span class="s2">"Налог"</span><span class="p">,</span> <span class="s2">"Чистая прибыль"</span><span class="p">]]</span><span class="o">.</span><span class="n">T</span><span class="p">))</span>
 <span class="n">first_year</span> <span class="o">=</span> <span class="n">FLOW_TABLE</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ответ на задание 3 (год 1): амортизация = </span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">BASE</span><span class="p">[</span><span class="s1">'equipment_cost'</span><span class="p">])</span><span class="si">}</span><span class="s2"> / "</span>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">BASE</span><span class="p">[</span><span class="s1">'depreciation_years'</span><span class="p">]</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">first_year</span><span class="p">[</span><span class="s1">'Амортизация'</span><span class="p">])</span><span class="si">}</span><span class="s2"> млн руб."</span><span class="p">)</span>
@@ -8463,68 +8416,77 @@ Payback ={}&amp; \text{Год до окупаемости} \\
 <table border="1" class="dataframe">
 <thead>
 <tr style="text-align: right;">
-<th></th>
-<th>Денежные выгоды</th>
-<th>Эксплуатация</th>
-<th>Амортизация</th>
-<th>Прибыль до налога</th>
-<th>Налог</th>
-<th>Чистая прибыль</th>
-</tr>
-<tr>
 <th>Год</th>
-<th></th>
-<th></th>
-<th></th>
-<th></th>
-<th></th>
-<th></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<th>1</th>
-<td>15,00</td>
-<td>9,00</td>
-<td>3,00</td>
-<td>3,00</td>
-<td>0,60</td>
-<td>2,40</td>
+<th>Инвестиции</th>
+<td>55,00</td>
+<td>0,00</td>
+<td>0,00</td>
+<td>0,00</td>
+<td>0,00</td>
+<td>0,00</td>
 </tr>
 <tr>
-<th>2</th>
+<th>Денежные выгоды</th>
+<td>0,00</td>
 <td>15,00</td>
-<td>9,00</td>
-<td>3,00</td>
-<td>3,00</td>
-<td>0,60</td>
-<td>2,40</td>
+<td>15,00</td>
+<td>15,00</td>
+<td>15,00</td>
+<td>15,00</td>
 </tr>
 <tr>
-<th>3</th>
-<td>15,00</td>
+<th>Эксплуатация</th>
+<td>0,00</td>
 <td>9,00</td>
-<td>3,00</td>
-<td>3,00</td>
-<td>0,60</td>
-<td>2,40</td>
+<td>9,00</td>
+<td>9,00</td>
+<td>9,00</td>
+<td>9,00</td>
 </tr>
 <tr>
-<th>4</th>
-<td>15,00</td>
-<td>9,00</td>
+<th>Амортизация</th>
+<td>0,00</td>
 <td>3,00</td>
 <td>3,00</td>
-<td>0,60</td>
-<td>2,40</td>
+<td>3,00</td>
+<td>3,00</td>
+<td>3,00</td>
 </tr>
 <tr>
-<th>5</th>
-<td>15,00</td>
-<td>9,00</td>
+<th>Прибыль до налога</th>
+<td>0,00</td>
 <td>3,00</td>
 <td>3,00</td>
+<td>3,00</td>
+<td>3,00</td>
+<td>3,00</td>
+</tr>
+<tr>
+<th>Налог</th>
+<td>0,00</td>
 <td>0,60</td>
+<td>0,60</td>
+<td>0,60</td>
+<td>0,60</td>
+<td>0,60</td>
+</tr>
+<tr>
+<th>Чистая прибыль</th>
+<td>0,00</td>
+<td>2,40</td>
+<td>2,40</td>
+<td>2,40</td>
+<td>2,40</td>
 <td>2,40</td>
 </tr>
 </tbody>
@@ -8834,7 +8796,7 @@ ROI считаем без дисконтирования по формуле р�
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Задания 6–7. IRR и сроки возврата вложений</span>
 <span class="n">project_irr</span> <span class="o">=</span> <span class="n">irr</span><span class="p">(</span><span class="n">CASH_FLOWS</span><span class="p">)</span>
 <span class="n">irr_text</span> <span class="o">=</span> <span class="s2">"не определена"</span> <span class="k">if</span> <span class="n">project_irr</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">fmt</span><span class="p">(</span><span class="n">project_irr</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"%"</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ответ на задание 6: IRR = </span><span class="si">{</span><span class="n">irr_text</span><span class="si">}</span><span class="s2"> (деление отрезка пополам)."</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ответ на задание 6: IRR = </span><span class="si">{</span><span class="n">irr_text</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
 <span class="n">simple_payback</span> <span class="o">=</span> <span class="n">payback</span><span class="p">(</span><span class="n">CASH_FLOWS</span><span class="p">)</span>
 <span class="n">discounted_payback</span> <span class="o">=</span> <span class="n">payback</span><span class="p">(</span><span class="n">DISCOUNTED_FLOWS</span><span class="p">)</span>
 <span class="n">payback_answers</span> <span class="o">=</span> <span class="p">{}</span>
@@ -8855,7 +8817,7 @@ ROI считаем без дисконтирования по формуле р�
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Ответ на задание 6: IRR = −19,83% (деление отрезка пополам).
+<pre>Ответ на задание 6: IRR = −19,83%.
 Ответ на задание 7: простой срок окупаемости — не достигается за 5 лет.
 Ответ на задание 7: дисконтированный срок окупаемости — не достигается за 5 лет.
 </pre>
@@ -9070,7 +9032,7 @@ ROI считаем без дисконтирования по формуле р�
     <span class="n">upper_savings</span> <span class="o">*=</span> <span class="mi">2</span>
 <span class="n">minimum_time_savings</span> <span class="o">=</span> <span class="mf">0.0</span>
 <span class="k">if</span> <span class="n">npv_at_time_savings</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-    <span class="n">minimum_time_savings</span> <span class="o">=</span> <span class="n">find_root</span><span class="p">(</span><span class="n">npv_at_time_savings</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">upper_savings</span><span class="p">)</span>
+    <span class="n">minimum_time_savings</span> <span class="o">=</span> <span class="n">bisect</span><span class="p">(</span><span class="n">npv_at_time_savings</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">upper_savings</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ответ на задание 11: минимальная экономия времени — "</span>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">minimum_time_savings</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="si">}</span><span class="s2"> млн руб. в год; "</span>
       <span class="sa">f</span><span class="s2">"NPV при неокругленном пороге = </span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">npv_at_time_savings</span><span class="p">(</span><span class="n">minimum_time_savings</span><span class="p">),</span><span class="w"> </span><span class="mi">6</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
