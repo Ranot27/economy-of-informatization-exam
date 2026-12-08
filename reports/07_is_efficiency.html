@@ -8201,13 +8201,16 @@ $P_t$ — прибыль до налога, $Tax_t$ — налог, $NP_t$ — �
 <p>$$I_0 = C_{разр} + C_{об} + C_{обуч}, \qquad O_t = C_{лиц} + C_{подд} + C_{адм}$$</p>
 <p><strong>Выгоды, прибыль и налог</strong> (3):</p>
 <p>$$B_t = E_{время} + E_{бумага} + E_{ошибки} + E_{процессы}, \qquad A_t = \frac{C_{об}}{N_{ам}}$$</p>
+<p>$$P_0 = NP_0 = -I_0, \qquad Tax_0 = 0$$</p>
+<p>Для годов $t=1,\ldots,T$:</p>
 <p>$$P_t = B_t - O_t - A_t, \qquad Tax_t = \tau \max(P_t,0), \qquad NP_t = P_t - Tax_t$$</p>
 <p><strong>Денежный поток</strong> (4):</p>
-<p>$$CF_0 = -I_0, \qquad CF_t = NP_t + A_t \quad (t=1,\ldots,T)$$</p>
-<p><strong>Дисконтирование, NPV и IRR</strong> (5–6):</p>
-<p>$$PV_t = \frac{CF_t}{(1+r)^t}, \qquad NPV = \sum_{t=0}^{T} PV_t, \qquad
+<p>$$CF_t = NP_t + A_t \quad (t=0,\ldots,T)$$</p>
+<p><strong>NPV и IRR</strong> (5–6):</p>
+<p>$$NPV = \sum_{t=0}^{T} \frac{CF_t}{(1+r)^t}, \qquad
 \sum_{t=0}^{T} \frac{CF_t}{(1+IRR)^t} = 0$$</p>
-<p><strong>Окупаемость</strong> (7). $n$, $m$ — последние полные годы до возврата вложений:</p>
+<p><strong>Окупаемость</strong> (7). $n$, $m$ — последние полные годы до возврата вложений;
+$PV_t$ — дисконтированный поток года $t$:</p>
 <p>$$S_n = \sum_{t=0}^{n} CF_t, \qquad D_n = \sum_{t=0}^{n} PV_t$$</p>
 <p>$$PP = n - \frac{S_n}{CF_{n+1}}, \qquad DPP = m - \frac{D_m}{PV_{m+1}}$$</p>
 <p>Если возврат за горизонт не достигнут, срок не определяется.</p>
@@ -8237,8 +8240,8 @@ $P_t$ — прибыль до налога, $Tax_t$ — налог, $NP_t$ — �
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># parameters — исходные данные; year — t; discount_rate — r; yearly_flows — CF_t</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">cash_flow_table</span><span class="p">(</span><span class="n">parameters</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Прибыль и денежные потоки проекта по годам."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">profit_table</span><span class="p">(</span><span class="n">parameters</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Инвестиции, прибыль и налог по годам для заданий 1–3."""</span>
     <span class="n">investment</span> <span class="o">=</span> <span class="p">(</span><span class="n">parameters</span><span class="p">[</span><span class="s2">"development_cost"</span><span class="p">]</span> <span class="o">+</span> <span class="n">parameters</span><span class="p">[</span><span class="s2">"equipment_cost"</span><span class="p">]</span>
                   <span class="o">+</span> <span class="n">parameters</span><span class="p">[</span><span class="s2">"training_cost"</span><span class="p">])</span>
     <span class="n">operating_cost</span> <span class="o">=</span> <span class="p">(</span><span class="n">parameters</span><span class="p">[</span><span class="s2">"license_cost"</span><span class="p">]</span> <span class="o">+</span> <span class="n">parameters</span><span class="p">[</span><span class="s2">"support_cost"</span><span class="p">]</span>
@@ -8253,20 +8256,27 @@ $P_t$ — прибыль до налога, $Tax_t$ — налог, $NP_t$ — �
             <span class="n">benefits</span><span class="p">,</span> <span class="n">costs</span> <span class="o">=</span> <span class="n">cash_benefits</span><span class="p">,</span> <span class="n">operating_cost</span>
             <span class="k">if</span> <span class="n">year</span> <span class="o">&lt;=</span> <span class="n">parameters</span><span class="p">[</span><span class="s2">"depreciation_years"</span><span class="p">]:</span>
                 <span class="n">depreciation</span> <span class="o">=</span> <span class="n">parameters</span><span class="p">[</span><span class="s2">"equipment_cost"</span><span class="p">]</span> <span class="o">/</span> <span class="n">parameters</span><span class="p">[</span><span class="s2">"depreciation_years"</span><span class="p">]</span>
-        <span class="n">pretax_profit</span> <span class="o">=</span> <span class="n">benefits</span> <span class="o">-</span> <span class="n">costs</span> <span class="o">-</span> <span class="n">depreciation</span>
+        <span class="c1"># В году 0 показываем начальные вложения как отрицательный результат проекта</span>
+        <span class="n">pretax_profit</span> <span class="o">=</span> <span class="n">benefits</span> <span class="o">-</span> <span class="n">costs</span> <span class="o">-</span> <span class="n">depreciation</span> <span class="o">-</span> <span class="n">initial_cost</span>
         <span class="n">profit_tax</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">pretax_profit</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="n">parameters</span><span class="p">[</span><span class="s2">"profit_tax_rate"</span><span class="p">]</span>
         <span class="n">net_profit</span> <span class="o">=</span> <span class="n">pretax_profit</span> <span class="o">-</span> <span class="n">profit_tax</span>
-        <span class="n">cash_flow</span> <span class="o">=</span> <span class="n">net_profit</span> <span class="o">+</span> <span class="n">depreciation</span> <span class="o">-</span> <span class="n">initial_cost</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">year</span><span class="p">,</span> <span class="n">initial_cost</span><span class="p">,</span> <span class="n">benefits</span><span class="p">,</span> <span class="n">costs</span><span class="p">,</span> <span class="n">depreciation</span><span class="p">,</span> <span class="n">pretax_profit</span><span class="p">,</span>
-                     <span class="n">profit_tax</span><span class="p">,</span> <span class="n">net_profit</span><span class="p">,</span> <span class="n">cash_flow</span><span class="p">])</span>
+                     <span class="n">profit_tax</span><span class="p">,</span> <span class="n">net_profit</span><span class="p">])</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
         <span class="s2">"Год"</span><span class="p">,</span> <span class="s2">"Инвестиции"</span><span class="p">,</span> <span class="s2">"Денежные выгоды"</span><span class="p">,</span> <span class="s2">"Эксплуатация"</span><span class="p">,</span> <span class="s2">"Амортизация"</span><span class="p">,</span>
-        <span class="s2">"Прибыль до налога"</span><span class="p">,</span> <span class="s2">"Налог"</span><span class="p">,</span> <span class="s2">"Чистая прибыль"</span><span class="p">,</span> <span class="s2">"CF"</span><span class="p">,</span>
+        <span class="s2">"Прибыль до налога"</span><span class="p">,</span> <span class="s2">"Налог"</span><span class="p">,</span> <span class="s2">"Чистая прибыль"</span><span class="p">,</span>
     <span class="p">])</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Год"</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">cash_flow_table</span><span class="p">(</span><span class="n">profits</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Добавляем CF к готовым расчётам задания 3."""</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">profits</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">result</span><span class="p">[</span><span class="s2">"CF"</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"Чистая прибыль"</span><span class="p">]</span> <span class="o">+</span> <span class="n">result</span><span class="p">[</span><span class="s2">"Амортизация"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">discounted_flows</span><span class="p">(</span><span class="n">yearly_flows</span><span class="p">,</span> <span class="n">discount_rate</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""PV_t = CF_t / (1 + r)^t."""</span>
+<span class="w">    </span><span class="sd">"""Дисконтированные потоки для таблицы и срока окупаемости."""</span>
     <span class="n">result</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">year</span><span class="p">,</span> <span class="n">cash_flow</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">yearly_flows</span><span class="p">):</span>
         <span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cash_flow</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">discount_rate</span><span class="p">)</span> <span class="o">**</span> <span class="n">year</span><span class="p">)</span>
@@ -8275,7 +8285,10 @@ $P_t$ — прибыль до налога, $Tax_t$ — налог, $NP_t$ — �
 
 <span class="k">def</span><span class="w"> </span><span class="nf">npv</span><span class="p">(</span><span class="n">yearly_flows</span><span class="p">,</span> <span class="n">discount_rate</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""NPV — сумма дисконтированных денежных потоков."""</span>
-    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">discounted_flows</span><span class="p">(</span><span class="n">yearly_flows</span><span class="p">,</span> <span class="n">discount_rate</span><span class="p">))</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">year</span><span class="p">,</span> <span class="n">cash_flow</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">yearly_flows</span><span class="p">):</span>
+        <span class="n">result</span> <span class="o">+=</span> <span class="n">cash_flow</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">discount_rate</span><span class="p">)</span> <span class="o">**</span> <span class="n">year</span>
+    <span class="k">return</span> <span class="n">result</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">irr</span><span class="p">(</span><span class="n">yearly_flows</span><span class="p">):</span>
@@ -8325,7 +8338,9 @@ $P_t$ — прибыль до налога, $Tax_t$ — налог, $NP_t$ — �
 <h3 id="2.3.-%D0%A7%D0%B0%D1%81%D1%82%D1%8C-1.-%D0%94%D0%B5%D0%BD%D0%B5%D0%B6%D0%BD%D1%8B%D0%B5-%D0%BF%D0%BE%D1%82%D0%BE%D0%BA%D0%B8-(%D0%B7%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F-1%E2%80%934)">2.3. Часть 1. Денежные потоки (задания 1–4)<a class="anchor-link" href="#2.3.-%D0%A7%D0%B0%D1%81%D1%82%D1%8C-1.-%D0%94%D0%B5%D0%BD%D0%B5%D0%B6%D0%BD%D1%8B%D0%B5-%D0%BF%D0%BE%D1%82%D0%BE%D0%BA%D0%B8-(%D0%B7%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F-1%E2%80%934)">¶</a></h3><p>Удовлетворенность граждан в условии названа неденежной выгодой, поэтому в CF не входит.
 В задании 3 выражение «выгоды − затраты − амортизация» дает прибыль <strong>до налога</strong>.
 Чтобы показать весь расчет, отдельно выводим ее, налог и чистую прибыль после налога.
-Амортизация уменьшает прибыль, но не является повторной выплатой денег за оборудование.</p>
+Амортизация уменьшает прибыль, но не является повторной выплатой денег за оборудование.
+<strong>Условность представления:</strong> в году 0 в строках прибыли показываем начальные вложения со знаком минус.
+Это начальный результат проекта, а не бухгалтерская чистая прибыль; в CF инвестиции повторно не вычитаем.</p>
 </div>
 </div>
 </div>
@@ -8338,9 +8353,9 @@ $P_t$ — прибыль до налога, $Tax_t$ — налог, $NP_t$ — �
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Задания 1–2. Начальные инвестиции и ежегодная эксплуатация</span>
-<span class="n">FLOW_TABLE</span> <span class="o">=</span> <span class="n">cash_flow_table</span><span class="p">(</span><span class="n">BASE</span><span class="p">)</span>
-<span class="n">investment</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">FLOW_TABLE</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"Инвестиции"</span><span class="p">])</span>
-<span class="n">operating_cost</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">FLOW_TABLE</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"Эксплуатация"</span><span class="p">])</span>
+<span class="n">PROFIT_TABLE</span> <span class="o">=</span> <span class="n">profit_table</span><span class="p">(</span><span class="n">BASE</span><span class="p">)</span>
+<span class="n">investment</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">PROFIT_TABLE</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"Инвестиции"</span><span class="p">])</span>
+<span class="n">operating_cost</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">PROFIT_TABLE</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"Эксплуатация"</span><span class="p">])</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ответ на задание 1: I_0 = </span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">BASE</span><span class="p">[</span><span class="s1">'development_cost'</span><span class="p">])</span><span class="si">}</span><span class="s2"> + "</span>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">BASE</span><span class="p">[</span><span class="s1">'equipment_cost'</span><span class="p">])</span><span class="si">}</span><span class="s2"> + </span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">BASE</span><span class="p">[</span><span class="s1">'training_cost'</span><span class="p">])</span><span class="si">}</span><span class="s2"> = "</span>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">investment</span><span class="p">)</span><span class="si">}</span><span class="s2"> млн руб."</span><span class="p">)</span>
@@ -8375,9 +8390,8 @@ $P_t$ — прибыль до налога, $Tax_t$ — налог, $NP_t$ — �
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Задание 3. Годовая прибыль, налог и чистая прибыль</span>
-<span class="n">display</span><span class="p">(</span><span class="n">as_text</span><span class="p">(</span><span class="n">FLOW_TABLE</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="p">[</span><span class="s2">"Инвестиции"</span><span class="p">,</span> <span class="s2">"Денежные выгоды"</span><span class="p">,</span> <span class="s2">"Эксплуатация"</span><span class="p">,</span> <span class="s2">"Амортизация"</span><span class="p">,</span>
-                                  <span class="s2">"Прибыль до налога"</span><span class="p">,</span> <span class="s2">"Налог"</span><span class="p">,</span> <span class="s2">"Чистая прибыль"</span><span class="p">]]</span><span class="o">.</span><span class="n">T</span><span class="p">))</span>
-<span class="n">first_year</span> <span class="o">=</span> <span class="n">FLOW_TABLE</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">display</span><span class="p">(</span><span class="n">as_text</span><span class="p">(</span><span class="n">PROFIT_TABLE</span><span class="o">.</span><span class="n">T</span><span class="p">))</span>
+<span class="n">first_year</span> <span class="o">=</span> <span class="n">PROFIT_TABLE</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ответ на задание 3 (год 1): амортизация = </span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">BASE</span><span class="p">[</span><span class="s1">'equipment_cost'</span><span class="p">])</span><span class="si">}</span><span class="s2"> / "</span>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">BASE</span><span class="p">[</span><span class="s1">'depreciation_years'</span><span class="p">]</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">first_year</span><span class="p">[</span><span class="s1">'Амортизация'</span><span class="p">])</span><span class="si">}</span><span class="s2"> млн руб."</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Прибыль до налога = </span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">first_year</span><span class="p">[</span><span class="s1">'Денежные выгоды'</span><span class="p">])</span><span class="si">}</span><span class="s2"> − "</span>
@@ -8464,7 +8478,7 @@ $P_t$ — прибыль до налога, $Tax_t$ — налог, $NP_t$ — �
 </tr>
 <tr>
 <th>Прибыль до налога</th>
-<td>0,00</td>
+<td>−55,00</td>
 <td>3,00</td>
 <td>3,00</td>
 <td>3,00</td>
@@ -8482,7 +8496,7 @@ $P_t$ — прибыль до налога, $Tax_t$ — налог, $NP_t$ — �
 </tr>
 <tr>
 <th>Чистая прибыль</th>
-<td>0,00</td>
+<td>−55,00</td>
 <td>2,40</td>
 <td>2,40</td>
 <td>2,40</td>
@@ -8514,16 +8528,17 @@ $P_t$ — прибыль до налога, $Tax_t$ — налог, $NP_t$ — �
 <div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Задание 4. Денежный поток: чистая прибыль плюс амортизация минус инвестиции</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Задание 4. Денежный поток: чистая прибыль плюс амортизация</span>
+<span class="n">FLOW_TABLE</span> <span class="o">=</span> <span class="n">cash_flow_table</span><span class="p">(</span><span class="n">PROFIT_TABLE</span><span class="p">)</span>
 <span class="n">CASH_FLOWS</span> <span class="o">=</span> <span class="n">FLOW_TABLE</span><span class="p">[</span><span class="s2">"CF"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
-<span class="n">display</span><span class="p">(</span><span class="n">as_text</span><span class="p">(</span><span class="n">FLOW_TABLE</span><span class="o">.</span><span class="n">T</span><span class="p">))</span>
+<span class="n">display</span><span class="p">(</span><span class="n">as_text</span><span class="p">(</span><span class="n">FLOW_TABLE</span><span class="p">[[</span><span class="s2">"Чистая прибыль"</span><span class="p">,</span> <span class="s2">"Амортизация"</span><span class="p">,</span> <span class="s2">"CF"</span><span class="p">]]</span><span class="o">.</span><span class="n">T</span><span class="p">))</span>
 <span class="n">flow_text</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">CASH_FLOWS</span><span class="p">:</span>
     <span class="n">flow_text</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fmt</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ответ на задание 4: CF по годам 0–</span><span class="si">{</span><span class="n">BASE</span><span class="p">[</span><span class="s1">'horizon_years'</span><span class="p">]</span><span class="si">}</span><span class="s2"> = "</span>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'; '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">flow_text</span><span class="p">)</span><span class="si">}</span><span class="s2"> млн руб."</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Год 1: CF = </span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">first_year</span><span class="p">[</span><span class="s1">'Чистая прибыль'</span><span class="p">],</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> + "</span>
-      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">first_year</span><span class="p">[</span><span class="s1">'Амортизация'</span><span class="p">],</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">first_year</span><span class="p">[</span><span class="s1">'CF'</span><span class="p">],</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> млн руб."</span><span class="p">)</span>
+      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">first_year</span><span class="p">[</span><span class="s1">'Амортизация'</span><span class="p">],</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">FLOW_TABLE</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s1">'CF'</span><span class="p">],</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> млн руб."</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8564,31 +8579,13 @@ $P_t$ — прибыль до налога, $Tax_t$ — налог, $NP_t$ — �
 </thead>
 <tbody>
 <tr>
-<th>Инвестиции</th>
-<td>55,00</td>
-<td>0,00</td>
-<td>0,00</td>
-<td>0,00</td>
-<td>0,00</td>
-<td>0,00</td>
-</tr>
-<tr>
-<th>Денежные выгоды</th>
-<td>0,00</td>
-<td>15,00</td>
-<td>15,00</td>
-<td>15,00</td>
-<td>15,00</td>
-<td>15,00</td>
-</tr>
-<tr>
-<th>Эксплуатация</th>
-<td>0,00</td>
-<td>9,00</td>
-<td>9,00</td>
-<td>9,00</td>
-<td>9,00</td>
-<td>9,00</td>
+<th>Чистая прибыль</th>
+<td>−55,00</td>
+<td>2,40</td>
+<td>2,40</td>
+<td>2,40</td>
+<td>2,40</td>
+<td>2,40</td>
 </tr>
 <tr>
 <th>Амортизация</th>
@@ -8598,33 +8595,6 @@ $P_t$ — прибыль до налога, $Tax_t$ — налог, $NP_t$ — �
 <td>3,00</td>
 <td>3,00</td>
 <td>3,00</td>
-</tr>
-<tr>
-<th>Прибыль до налога</th>
-<td>0,00</td>
-<td>3,00</td>
-<td>3,00</td>
-<td>3,00</td>
-<td>3,00</td>
-<td>3,00</td>
-</tr>
-<tr>
-<th>Налог</th>
-<td>0,00</td>
-<td>0,60</td>
-<td>0,60</td>
-<td>0,60</td>
-<td>0,60</td>
-<td>0,60</td>
-</tr>
-<tr>
-<th>Чистая прибыль</th>
-<td>0,00</td>
-<td>2,40</td>
-<td>2,40</td>
-<td>2,40</td>
-<td>2,40</td>
-<td>2,40</td>
 </tr>
 <tr>
 <th>CF</th>
@@ -8804,7 +8774,12 @@ ROI считаем без дисконтирования по формуле р�
     <span class="n">answer</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> года"</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">(</span>
         <span class="sa">f</span><span class="s2">"не достигается за </span><span class="si">{</span><span class="n">BASE</span><span class="p">[</span><span class="s1">'horizon_years'</span><span class="p">]</span><span class="si">}</span><span class="s2"> лет"</span><span class="p">)</span>
     <span class="n">payback_answers</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="n">answer</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ответ на задание 7: </span><span class="si">{</span><span class="n">label</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="si">}</span><span class="s2"> срок окупаемости — </span><span class="si">{</span><span class="n">answer</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">simple_payback</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">discounted_payback</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ответ на задание 7: простой и дисконтированный срок окупаемости "</span>
+          <span class="sa">f</span><span class="s2">"не достигается за </span><span class="si">{</span><span class="n">BASE</span><span class="p">[</span><span class="s1">'horizon_years'</span><span class="p">]</span><span class="si">}</span><span class="s2"> лет"</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">answer</span> <span class="ow">in</span> <span class="n">payback_answers</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ответ на задание 7: </span><span class="si">{</span><span class="n">label</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="si">}</span><span class="s2"> срок окупаемости — </span><span class="si">{</span><span class="n">answer</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8818,8 +8793,7 @@ ROI считаем без дисконтирования по формуле р�
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Ответ на задание 6: IRR = −19,83%.
-Ответ на задание 7: простой срок окупаемости — не достигается за 5 лет.
-Ответ на задание 7: дисконтированный срок окупаемости — не достигается за 5 лет.
+Ответ на задание 7: простой и дисконтированный срок окупаемости не достигается за 5 лет
 </pre>
 </div>
 </div>
@@ -8835,8 +8809,19 @@ ROI считаем без дисконтирования по формуле р�
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Задание 8. ROI после налога: все выгоды и все денежные затраты за горизонт</span>
 <span class="n">total_benefits</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">FLOW_TABLE</span><span class="p">[</span><span class="s2">"Денежные выгоды"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
-<span class="n">total_costs</span> <span class="o">=</span> <span class="n">investment</span> <span class="o">+</span> <span class="nb">float</span><span class="p">(</span><span class="n">FLOW_TABLE</span><span class="p">[</span><span class="s2">"Эксплуатация"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">+</span> <span class="n">FLOW_TABLE</span><span class="p">[</span><span class="s2">"Налог"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="n">total_operating_cost</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">FLOW_TABLE</span><span class="p">[</span><span class="s2">"Эксплуатация"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="n">total_tax</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">FLOW_TABLE</span><span class="p">[</span><span class="s2">"Налог"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="n">total_costs</span> <span class="o">=</span> <span class="n">investment</span> <span class="o">+</span> <span class="n">total_operating_cost</span> <span class="o">+</span> <span class="n">total_tax</span>
 <span class="n">project_roi</span> <span class="o">=</span> <span class="p">(</span><span class="n">total_benefits</span> <span class="o">-</span> <span class="n">total_costs</span><span class="p">)</span> <span class="o">/</span> <span class="n">total_costs</span>
+<span class="c1"># Показываем суммы из предыдущих заданий без повторного расчёта прибыли и налога</span>
+<span class="k">for</span> <span class="n">column</span><span class="p">,</span> <span class="n">reference</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Денежные выгоды"</span><span class="p">,</span> <span class="s2">"задание 3"</span><span class="p">),</span>
+                          <span class="p">(</span><span class="s2">"Эксплуатация"</span><span class="p">,</span> <span class="s2">"задания 2–3"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Налог"</span><span class="p">,</span> <span class="s2">"задание 3"</span><span class="p">)]:</span>
+    <span class="n">yearly_values</span> <span class="o">=</span> <span class="n">FLOW_TABLE</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">1</span><span class="p">:,</span> <span class="n">column</span><span class="p">]</span>
+    <span class="n">terms</span> <span class="o">=</span> <span class="s2">" + "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">fmt</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">yearly_values</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">column</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">reference</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">terms</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">yearly_values</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> млн руб."</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Расходы: </span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">investment</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> (инвестиции, задание 1) + "</span>
+      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">total_operating_cost</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> (эксплуатация) + </span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">total_tax</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> (налог) "</span>
+      <span class="sa">f</span><span class="s2">"= </span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">total_costs</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> млн руб."</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ответ на задание 8: ROI = (</span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">total_benefits</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> − "</span>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">total_costs</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">) / </span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">total_costs</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> × 100% = "</span>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fmt</span><span class="p">(</span><span class="n">project_roi</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">%."</span><span class="p">)</span>
@@ -8852,7 +8837,11 @@ ROI считаем без дисконтирования по формуле р�
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Ответ на задание 8: ROI = (75,00 − 103,00) / 103,00 × 100% = −27,18%.
+<pre>Денежные выгоды (задание 3): 15,00 + 15,00 + 15,00 + 15,00 + 15,00 = 75,00 млн руб.
+Эксплуатация (задания 2–3): 9,00 + 9,00 + 9,00 + 9,00 + 9,00 = 45,00 млн руб.
+Налог (задание 3): 0,60 + 0,60 + 0,60 + 0,60 + 0,60 = 3,00 млн руб.
+Расходы: 55,00 (инвестиции, задание 1) + 45,00 (эксплуатация) + 3,00 (налог) = 103,00 млн руб.
+Ответ на задание 8: ROI = (75,00 − 103,00) / 103,00 × 100% = −27,18%.
 </pre>
 </div>
 </div>
@@ -8886,7 +8875,7 @@ ROI считаем без дисконтирования по формуле р�
     <span class="k">for</span> <span class="n">change</span> <span class="ow">in</span> <span class="n">BASE</span><span class="p">[</span><span class="s2">"sensitivity_changes"</span><span class="p">]:</span>
         <span class="n">parameters</span> <span class="o">=</span> <span class="n">BASE</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
         <span class="n">parameters</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">BASE</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">change</span><span class="p">)</span>
-        <span class="n">changed_flows</span> <span class="o">=</span> <span class="n">cash_flow_table</span><span class="p">(</span><span class="n">parameters</span><span class="p">)[</span><span class="s2">"CF"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="n">changed_flows</span> <span class="o">=</span> <span class="n">cash_flow_table</span><span class="p">(</span><span class="n">profit_table</span><span class="p">(</span><span class="n">parameters</span><span class="p">))[</span><span class="s2">"CF"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
         <span class="n">change_text</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"+"</span> <span class="k">if</span> <span class="n">change</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span> <span class="o">+</span> <span class="n">pct</span><span class="p">(</span><span class="n">change</span><span class="p">)</span>
         <span class="n">sensitivity_rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">label</span><span class="p">,</span> <span class="n">change_text</span><span class="p">,</span> <span class="n">npv</span><span class="p">(</span><span class="n">changed_flows</span><span class="p">,</span> <span class="n">BASE</span><span class="p">[</span><span class="s2">"discount_rate"</span><span class="p">])])</span>
 <span class="n">SENSITIVITY</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">sensitivity_rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Параметр"</span><span class="p">,</span> <span class="s2">"Значение"</span><span class="p">,</span> <span class="s2">"NPV"</span><span class="p">])</span>
@@ -9024,7 +9013,7 @@ ROI считаем без дисконтирования по формуле р�
 <span class="w">    </span><span class="sd">"""NPV проекта при заданной годовой экономии времени."""</span>
     <span class="n">parameters</span> <span class="o">=</span> <span class="n">BASE</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">parameters</span><span class="p">[</span><span class="s2">"time_savings"</span><span class="p">]</span> <span class="o">=</span> <span class="n">time_savings</span>
-    <span class="k">return</span> <span class="n">npv</span><span class="p">(</span><span class="n">cash_flow_table</span><span class="p">(</span><span class="n">parameters</span><span class="p">)[</span><span class="s2">"CF"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">BASE</span><span class="p">[</span><span class="s2">"discount_rate"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">npv</span><span class="p">(</span><span class="n">cash_flow_table</span><span class="p">(</span><span class="n">profit_table</span><span class="p">(</span><span class="n">parameters</span><span class="p">))[</span><span class="s2">"CF"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">BASE</span><span class="p">[</span><span class="s2">"discount_rate"</span><span class="p">])</span>
 
 
 <span class="n">upper_savings</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">BASE</span><span class="p">[</span><span class="s2">"time_savings"</span><span class="p">],</span> <span class="mf">1.0</span><span class="p">)</span>
