@@ -45,7 +45,7 @@ jupyter nbconvert --to html --output-dir reports notebooks/01_crm_efficiency.ipy
 | 4 | 5 | Оптимизация рекламной нагрузки для платформы видеоконтента | [04_ad_load_optimization.ipynb](notebooks/04_ad_load_optimization.ipynb) | [HTML](reports/04_ad_load_optimization.html), [PDF](reports/04_ad_load_optimization.pdf) | Зачтено | `f4fb75fdc3a39e453761a305cb4efe92c8ef9ee1e3f67de732c0e5659179827d` |
 | 5 | 6 | Расчет стоимости разработки по COCOMO II | [05_cocomo_cost.ipynb](notebooks/05_cocomo_cost.ipynb) | [HTML](reports/05_cocomo_cost.html), [PDF](reports/05_cocomo_cost.pdf) | Зачтено | `5cf3e44067fd26f3e0ce6b2a5393db71020cec3bbc491da5e974b69497a80d89` |
 | 6 | 7 | Расчет TCO и выбор инфраструктурной стратегии | [06_tco_infrastructure.ipynb](notebooks/06_tco_infrastructure.ipynb) | [HTML](reports/06_tco_infrastructure.html), [PDF](reports/06_tco_infrastructure.pdf) | Выполнено | — |
-| 7 | 8 | Оценка эффективности внедрения информационной системы | [07_is_efficiency.ipynb](notebooks/07_is_efficiency.ipynb) | [HTML](reports/07_is_efficiency.html), [PDF](reports/07_is_efficiency.pdf) | Выполнено | — |
+| 7 | 8 | Оценка эффективности внедрения информационной системы | [07_is_efficiency.ipynb](notebooks/07_is_efficiency.ipynb) | [HTML](reports/07_is_efficiency.html), [PDF](reports/07_is_efficiency.pdf) | Зачтено | `3eda445c3ef7b9f14a4b789594bb365e7cb3b9deaad41b7ac091837f6639334e` |
 
 ## Ключевые результаты
 
